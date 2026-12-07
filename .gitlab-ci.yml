@@ -1,7 +1,50 @@
 stages:
   - validate
+  - test
+  - build
 
-validate:
-  image: alpine:3.20
+variables:
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+
+.docker-before-script: &docker-before-script
+  - apk add --no-cache docker-cli docker-compose
+  - docker version
+  - docker-compose version
+
+validate-compose:
+  stage: validate
+  image: docker:28-cli
+  before_script: *docker-before-script
   script:
-    - echo CI_VALIDATION_OK
+    - mkdir -p var
+    - cp .env.example var/.env
+    - docker compose config --quiet
+
+test:
+  stage: test
+  image: docker:28-cli
+  services:
+    - docker:28-dind
+  before_script: *docker-before-script
+  script:
+    - docker compose build test
+    - docker compose --profile test run --rm test
+
+build-php:
+  stage: build
+  image: docker:28-cli
+  services:
+    - docker:28-dind
+  before_script: *docker-before-script
+  script:
+    - docker compose build php
+
+build-mysql:
+  stage: build
+  image: docker:28-cli
+  services:
+    - docker:28-dind
+  before_script: *docker-before-script
+  script:
+    - docker compose build mysql
