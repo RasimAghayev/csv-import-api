@@ -18,10 +18,9 @@
     {
       "description": "Dependabot owns these ecosystems (one update bot per ecosystem)",
       "matchManagers": [
-        "composer",
         "dockerfile",
-        "github-actions",
-        "npm"
+        "docker-compose",
+        "github-actions"
       ],
       "enabled": false
     }
